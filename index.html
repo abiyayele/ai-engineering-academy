@@ -28,7 +28,7 @@ footer{text-align:center;border-top:1px solid var(--line);padding:25px;color:var
 <dialog id="authDialog" class="auth-dialog"><div class="inline"><h2 id="authHeading">Sign in</h2><button id="closeDialog" aria-label="Close dialog">✕</button></div><form id="authForm"><label id="nameField" hidden>Your name<input id="name" autocomplete="name" maxlength="100"></label><label>Email<input id="email" type="email" autocomplete="email" required></label><label id="passwordField">Password<input id="password" type="password" autocomplete="current-password" minlength="8" required></label><p class="danger" id="authError"></p><button class="primary" id="authSubmit" type="submit">Sign in</button></form><div class="actions"><button id="switchAuth">Create an account</button><button id="resetAuth">Forgot password?</button></div></dialog>
 
 <script>
-const URL='https://pgdpacnuljkjjwepmjyl.supabase.co',KEY='sb_publishable__eeASUEdTL631El2-sYGgw_be_Cs2Wc';
+const SUPABASE_URL='https://pgdpacnuljkjjwepmjyl.supabase.co',KEY='sb_publishable__eeASUEdTL631El2-sYGgw_be_Cs2Wc';
 let api=null;
 const units=[
 ['Developer foundations','API data processor',
@@ -129,7 +129,7 @@ async function initializeAuth(){
     try{
      await loadExternalScript(url);
      if(window.supabase && typeof window.supabase.createClient==='function'){
-      api=window.supabase.createClient(URL,KEY);
+      api=window.supabase.createClient(SUPABASE_URL,KEY);
       api.auth.onAuthStateChange(event=>{
        if(event==='PASSWORD_RECOVERY')setTimeout(()=>openAuth('newpassword'),0);
        else if(event==='SIGNED_IN'||event==='SIGNED_OUT')setTimeout(()=>reload().catch(console.error),0);
