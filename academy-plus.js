@@ -53,7 +53,7 @@ function appendLessons(){
   const objectives=Array.isArray(rec.objectives)?rec.objectives:[];
   const plan=rec.plan&&typeof rec.plan==='object'?rec.plan:{};
   const agenda=Array.isArray(plan.agenda)?plan.agenda:[];
-  const resources=Array.isArray(plan.resources)?plan.resources:[];
+  const resources=Array.isArray(rec.resources)?rec.resources:[];
   const detail=document.createElement('div');detail.className='lesson-plan';
   let html='<details style="margin-top:18px;border-top:1px solid #354c65;padding-top:12px" open><summary style="cursor:pointer;color:var(--accent);font-weight:750">Detailed lesson plan · '+h(plan.duration_minutes||120)+' minutes</summary>';
   html+='<h4>Learning objectives</h4><ol>'+objectives.map(x=>'<li>'+h(x)+'</li>').join('')+'</ol>';
