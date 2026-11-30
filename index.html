@@ -26,7 +26,7 @@ footer{text-align:center;border-top:1px solid var(--line);padding:25px;color:var
 <body><header><div class="brand">✳ AI <i>ENGINEERING</i> ACADEMY</div><nav id="nav"><button data-page="home">Overview</button><button data-page="course">Course</button><button data-page="projects">Projects</button><button data-page="dashboard">My learning</button><button id="instructorButton" data-page="instructor" hidden>Instructor</button></nav><button id="authButton" class="top-auth primary">Sign in / Register</button><button id="signout" class="top-auth" hidden>Sign out</button></header>
 <main id="main"><section class="hero"><div class="kicker">Learn · Build · Ship</div><h1>Become an AI engineer by building real systems.</h1><p>Explore 12 weeks of project-based training in Python, Docker, n8n, document AI, RAG and multi-agent systems.</p><p>Browse the complete 12-week curriculum using the Course tab above.</p></section></main><footer>AI Engineering Academy · Project-based AI engineering · 12 weeks · 36 lessons</footer>
 <dialog id="authDialog" class="auth-dialog"><div class="inline"><h2 id="authHeading">Sign in</h2><button id="closeDialog" aria-label="Close dialog">✕</button></div><form id="authForm"><label id="nameField" hidden>Your name<input id="name" autocomplete="name" maxlength="100"></label><label>Email<input id="email" type="email" autocomplete="email" required></label><label id="passwordField">Password<input id="password" type="password" autocomplete="current-password" minlength="8" required></label><p class="danger" id="authError"></p><button class="primary" id="authSubmit" type="submit">Sign in</button></form><div class="actions"><button id="switchAuth">Create an account</button><button id="resetAuth">Forgot password?</button></div></dialog>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.10/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.10/dist/umd/supabase.js" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2.49.10/dist/umd/supabase.js'"></script>
 <script>
 const URL='https://pgdpacnuljkjjwepmjyl.supabase.co',KEY='sb_publishable__eeASUEdTL631El2-sYGgw_be_Cs2Wc';
 let api=null;
@@ -116,6 +116,6 @@ try {
  reload().catch(err=>{console.error('Academy session error:',err);draw()});
 } catch(error) {
  console.error('Authentication initialization error:',error);
- $('authButton').onclick=()=>alert('Authentication is temporarily unavailable; the course materials remain accessible. Please try reloading.');
+ $('authButton').onclick=()=>alert('Unable to load the sign-in library. Disable any script blocker for this site and try again.');
 }
 </script></body></html>
