@@ -49,7 +49,7 @@ function appendLessons(){
  const container=$('main');if(!container)return;
  const cards=[...container.querySelectorAll('.lesson')];
  cards.forEach((card,l)=>{
-  const rec=record(week,l);if(!rec)return;
+  const rec=record(week,l);if(!rec){if(api){card.innerHTML='<div class="note">This lesson has not been published by the instructor yet.</div>';}return;}
   const objectives=Array.isArray(rec.objectives)?rec.objectives:[];
   const plan=rec.plan&&typeof rec.plan==='object'?rec.plan:{};
   const agenda=Array.isArray(plan.agenda)?plan.agenda:[];
