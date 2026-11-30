@@ -26,7 +26,7 @@ footer{text-align:center;border-top:1px solid var(--line);padding:25px;color:var
 <body><header><div class="brand">✳ AI <i>ENGINEERING</i> ACADEMY</div><nav id="nav"><button data-page="home">Overview</button><button data-page="course">Course</button><button data-page="projects">Projects</button><button data-page="dashboard">My learning</button><button id="instructorButton" data-page="instructor" hidden>Instructor</button></nav><button id="authButton" class="top-auth primary">Sign in / Register</button><button id="signout" class="top-auth" hidden>Sign out</button></header>
 <main id="main"><section class="hero"><div class="kicker">Learn · Build · Ship</div><h1>Become an AI engineer by building real systems.</h1><p>Explore 12 weeks of project-based training in Python, Docker, n8n, document AI, RAG and multi-agent systems.</p><p>Browse the complete 12-week curriculum using the Course tab above.</p></section></main><footer>AI Engineering Academy · Project-based AI engineering · 12 weeks · 36 lessons</footer>
 <dialog id="authDialog" class="auth-dialog"><div class="inline"><h2 id="authHeading">Sign in</h2><button id="closeDialog" aria-label="Close dialog">✕</button></div><form id="authForm"><label id="nameField" hidden>Your name<input id="name" autocomplete="name" maxlength="100"></label><label>Email<input id="email" type="email" autocomplete="email" required></label><label id="passwordField">Password<input id="password" type="password" autocomplete="current-password" minlength="8" required></label><p class="danger" id="authError"></p><button class="primary" id="authSubmit" type="submit">Sign in</button></form><div class="actions"><button id="switchAuth">Create an account</button><button id="resetAuth">Forgot password?</button></div></dialog>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.10/dist/umd/supabase.js" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2.49.10/dist/umd/supabase.js'"></script>
+
 <script>
 const URL='https://pgdpacnuljkjjwepmjyl.supabase.co',KEY='sb_publishable__eeASUEdTL631El2-sYGgw_be_Cs2Wc';
 let api=null;
@@ -101,21 +101,56 @@ function syncAuth(){$('authHeading').textContent=mode==='signup'?'Create account
 $('authButton').onclick=()=>openAuth('login');$('closeDialog').onclick=()=>$('authDialog').close();$('switchAuth').onclick=()=>openAuth(mode==='signup'?'login':'signup');$('resetAuth').onclick=()=>openAuth('reset');
 $('signout').onclick=async()=>{await api.auth.signOut();person=null;nav('home')};
 $('authForm').onsubmit=async e=>{e.preventDefault();let email=$('email').value.trim(),password=$('password').value,name=$('name').value.trim();$('authSubmit').disabled=true;try{let r;if(mode==='signup'){if(name.length<2)throw Error('Enter your full name');r=await api.auth.signUp({email,password,options:{data:{name},emailRedirectTo:location.origin+location.pathname}})}else if(mode==='reset')r=await api.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});else if(mode==='newpassword')r=await api.auth.updateUser({password});else r=await api.auth.signInWithPassword({email,password});if(r.error)throw r.error;$('authDialog').close();if(mode==='signup'&&!r.data.session)alert('Check your email to confirm your account.');if(mode==='reset')alert('If the email exists, a reset link has been sent.');await reload()}catch(error){$('authError').textContent=error.message}finally{$('authSubmit').disabled=false}};
-// Render the public course independently of the authentication service.
-try { draw(); } catch (error) {
- console.error('Academy render error:', error);
- document.getElementById('main').innerHTML = '<section class="hero"><h1>AI Engineering Academy</h1><p>The interactive course encountered an error. Please refresh the page.</p></section>';
+// Keep the public curriculum fully independent of the authentication provider.
+try { draw(); } catch(error) {
+ console.error('Course render error',error);
+ $('main').innerHTML='<div class="note">Course failed to render. Please reload.</div>';
 }
-try {
- if (!window.supabase || typeof window.supabase.createClient !== 'function') throw new Error('Supabase library did not load');
- api=window.supabase.createClient(URL,KEY);
- api.auth.onAuthStateChange(event=>{
-   if(event==='PASSWORD_RECOVERY') setTimeout(()=>openAuth('newpassword'),0);
-   else if(['SIGNED_IN','SIGNED_OUT'].includes(event)) setTimeout(()=>reload().catch(console.error),0);
+let authLoadPromise=null;
+function loadExternalScript(url){
+ return new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src=url;script.async=true;
+  script.onload=()=>resolve();
+  script.onerror=()=>{script.remove();reject(new Error('Could not load '+url))};
+  document.head.appendChild(script);
  });
- reload().catch(err=>{console.error('Academy session error:',err);draw()});
-} catch(error) {
- console.error('Authentication initialization error:',error);
- $('authButton').onclick=()=>alert('Unable to load the sign-in library. Disable any script blocker for this site and try again.');
 }
+async function initializeAuth(){
+ if(api)return api;
+ if(!authLoadPromise){
+  authLoadPromise=(async()=>{
+   let lastError=null;
+   // Official Supabase browser script entry points, pinned to a known release.
+   for(const url of [
+    'https://unpkg.com/@supabase/supabase-js@2.49.10',
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.10'
+   ]){
+    try{
+     await loadExternalScript(url);
+     if(window.supabase && typeof window.supabase.createClient==='function'){
+      api=window.supabase.createClient(URL,KEY);
+      api.auth.onAuthStateChange(event=>{
+       if(event==='PASSWORD_RECOVERY')setTimeout(()=>openAuth('newpassword'),0);
+       else if(event==='SIGNED_IN'||event==='SIGNED_OUT')setTimeout(()=>reload().catch(console.error),0);
+      });
+      await reload();
+      return api;
+     }
+     lastError=new Error('Supabase library did not expose createClient after loading '+url);
+    }catch(error){lastError=error;console.error('Authentication loader:',error)}
+   }
+   throw lastError||new Error('Authentication library unavailable');
+  })();
+ }
+ try{return await authLoadPromise}
+ catch(error){authLoadPromise=null;console.error('Academy authentication unavailable:',error);throw error}
+}
+$('authButton').onclick=async()=>{
+ $('authButton').disabled=true;
+ try{await initializeAuth();openAuth('login')}
+ catch(error){alert('Sign-in is temporarily unavailable: '+error.message+'\\nThe course is still accessible.')}
+ finally{$('authButton').disabled=false}
+};
+initializeAuth().catch(error=>console.warn('Course browsing still available; auth load failed:',error));
 </script></body></html>
